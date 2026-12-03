@@ -7,6 +7,11 @@ const LINKS = [
   { href: "/statistiques", label: "Statistiques" },
 ];
 
+const LEGAL_LINKS = [
+  { href: "/mentions-legales", label: "Mentions légales" },
+  { href: "/confidentialite", label: "Confidentialité" },
+];
+
 export default function Footer() {
   return (
     <footer className="mt-24 border-t border-hairline bg-paper sm:mt-32">
@@ -23,6 +28,16 @@ export default function Footer() {
             themoviedb.org
           </a>
           .
+        </p>
+        <p className="mt-2">
+          {LEGAL_LINKS.map((link, i) => (
+            <span key={link.href}>
+              {i > 0 && <span className="mx-1.5">·</span>}
+              <Link href={link.href} className="text-ink-soft hover:underline">
+                {link.label}
+              </Link>
+            </span>
+          ))}
         </p>
         <div className="mt-4 flex flex-col gap-2 border-t border-hairline pt-4 sm:flex-row sm:items-center sm:justify-between">
           <p>My TV-Board — films, séries et animes.</p>

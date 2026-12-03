@@ -6,12 +6,15 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useAuth } from "@/components/AuthProvider";
+import { useToast } from "@/components/Toast";
+import { useConfirm } from "@/components/useConfirm";
 import {
   CalendarIcon,
   ChartIcon,
   ListIcon,
   LogoutIcon,
   SearchIcon,
+  TrashIcon,
 } from "@/components/Icons";
 
 const LINKS = [
@@ -119,6 +122,8 @@ function AccountMenu() {
   const { supabase, user, loading } = useAuth();
   const [open, setOpen] = useState(false);
   const wrapper = useRef<HTMLDivElement>(null);
+  const { confirm, dialog } = useConfirm();
+  const toast = useToast();
 
   useEffect(() => {
     if (!open) return;
@@ -139,6 +144,31 @@ function AccountMenu() {
   async function handleLogout() {
     setOpen(false);
     await supabase.auth.signOut();
+    router.push("/");
+    router.refresh();
+  }
+
+  async function handleDeleteAccount() {
+    setOpen(false);
+    const answer = await confirm({
+      title: "Supprimer ton compte ?",
+      message:
+        "Ton compte, tes listes et tous tes épisodes cochés seront effacés définitivement. Cette action est irréversible.",
+      confirmLabel: "Supprimer définitivement",
+      danger: true,
+    });
+    if (answer !== "confirm") return;
+
+    // Fonction SQL : voir supabase/delete_my_account.sql.
+    const { error } = await supabase.rpc("delete_my_account");
+    if (error) {
+      toast.error("La suppression a échoué. Réessaie plus tard.");
+      return;
+    }
+    // Le compte n'existe plus côté serveur : on efface seulement la session
+    // gardée dans ce navigateur.
+    await supabase.auth.signOut({ scope: "local" });
+    toast.success("Ton compte a été supprimé.");
     router.push("/");
     router.refresh();
   }
@@ -192,9 +222,17 @@ function AccountMenu() {
               <LogoutIcon size={17} />
               Se déconnecter
             </button>
+            <button
+              onClick={handleDeleteAccount}
+              className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[13px] text-muted transition-colors hover:bg-black/5"
+            >
+              <TrashIcon size={16} />
+              Supprimer mon compte
+            </button>
           </motion.div>
         )}
       </AnimatePresence>
+      {dialog}
     </div>
   );
 }

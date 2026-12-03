@@ -57,6 +57,15 @@ le linter ; à retirer dès qu'une version de `typescript-eslint` l'intègre.
   `termine`, `abandonne`.
 - `watched_episodes (user_id, tmdb_id, season_number, episode_number)` — unique
   sur ces quatre colonnes.
+- RLS activée sur les deux tables : chaque règle vérifie `auth.uid() = user_id`
+  (lecture, ajout, suppression ; modification sur `user_shows` seulement).
+- Fonction `delete_my_account()` pour le bouton « Supprimer mon compte » :
+  exécuter `supabase/delete_my_account.sql` dans le SQL Editor.
+
+## Pages légales
+
+`/mentions-legales` et `/confidentialite`. L'adresse de contact et la date de
+mise à jour se règlent dans `lib/site.ts`.
 
 Toutes les lectures et écritures passent par la clé publique depuis le
 navigateur : les deux tables doivent avoir la **Row Level Security** activée,
