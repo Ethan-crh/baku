@@ -10,7 +10,13 @@
   "icons": [
     {
       "src": "/logo.png",
-      "sizes": "305x308",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
       "type": "image/png",
       "purpose": "any"
     }
