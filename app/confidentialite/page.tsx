@@ -17,7 +17,8 @@ export default function ConfidentialitePage() {
     >
       <LegalSection title="En bref">
         <ul className="list-disc space-y-1.5 pl-5">
-          <li>Seuls ton adresse e-mail et tes listes sont enregistrés.</li>
+          <li>Seuls ton adresse e-mail, ton pseudo, tes listes et tes notes sont enregistrés.</li>
+          <li>Seuls les amis que tu as acceptés voient tes listes et tes notes.</li>
           <li>Aucune publicité, aucune revente, aucun outil de mesure d&apos;audience.</li>
           <li>Tu peux supprimer ton compte et toutes tes données à tout moment.</li>
         </ul>
@@ -44,6 +45,15 @@ export default function ConfidentialitePage() {
             abandonné) et les épisodes que tu as cochés.
           </li>
           <li>
+            <strong className="font-medium text-ink">Tes notes</strong> : les
+            étoiles (de 1 à 5) que tu donnes aux titres.
+          </li>
+          <li>
+            <strong className="font-medium text-ink">Ton pseudo et tes amis</strong>{" "}
+            : le pseudo que tu choisis, les demandes d&apos;ami envoyées et
+            reçues, et la liste de tes amis.
+          </li>
+          <li>
             <strong className="font-medium text-ink">Des données techniques</strong>{" "}
             : comme tout site web, l&apos;hébergeur et Supabase enregistrent
             l&apos;adresse IP et les requêtes dans leurs journaux, pour assurer
@@ -56,7 +66,8 @@ export default function ConfidentialitePage() {
         <p>
           Ces données servent uniquement à faire fonctionner le site :
           t&apos;identifier, conserver tes listes et ta progression, et calculer
-          tes statistiques. Ce traitement repose sur l&apos;exécution du service
+          tes statistiques, et les partager avec les amis que tu as
+          acceptés. Ce traitement repose sur l&apos;exécution du service
           que tu demandes en créant un compte (article 6.1.b du RGPD), et, pour
           les journaux techniques, sur l&apos;intérêt légitime à sécuriser le
           site (article 6.1.f).
@@ -64,6 +75,18 @@ export default function ConfidentialitePage() {
       </LegalSection>
 
       <LegalSection title="Qui y a accès">
+        <p>
+          <strong className="font-medium text-ink">Les autres membres</strong>{" "}
+          : ton pseudo est visible des membres connectés, pour qu&apos;ils
+          puissent te retrouver. Ton adresse e-mail ne l&apos;est jamais.
+        </p>
+        <p>
+          <strong className="font-medium text-ink">Tes amis</strong> : une fois
+          que tu as accepté une demande (ou qu&apos;on a accepté la tienne), ton
+          ami voit tes listes (à voir, en cours, terminé, abandonné) et tes
+          notes. Il ne voit pas le détail des épisodes que tu as cochés. Retirer
+          un ami lui coupe cet accès immédiatement.
+        </p>
         <p>
           Tes données ne sont ni vendues, ni louées, ni partagées à des fins
           publicitaires. Elles sont confiées à deux prestataires techniques :
@@ -100,8 +123,8 @@ export default function ConfidentialitePage() {
       <LegalSection title="Combien de temps">
         <p>
           Tes données sont conservées tant que ton compte existe. Quand tu le
-          supprimes, ton compte, tes listes et tes épisodes cochés sont effacés
-          immédiatement. Des copies peuvent subsister quelques jours dans les
+          supprimes, ton compte, ton pseudo, tes listes, tes notes, tes amitiés et
+          tes épisodes cochés sont effacés immédiatement. Des copies peuvent subsister quelques jours dans les
           sauvegardes techniques des prestataires avant d&apos;être écrasées.
         </p>
       </LegalSection>
@@ -119,7 +142,8 @@ export default function ConfidentialitePage() {
         <p>
           Tu disposes d&apos;un droit d&apos;accès, de rectification,
           d&apos;effacement, de limitation, d&apos;opposition et de portabilité
-          sur tes données.
+          sur tes données. Tu peux à tout moment changer de pseudo, retirer une
+          note ou un ami depuis le site.
         </p>
         <p>
           Pour tout effacer, utilise <em>Supprimer mon compte</em> dans le menu

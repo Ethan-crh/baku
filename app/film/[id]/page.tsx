@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import CastRow from "@/components/CastRow";
+import FriendsActivity from "@/components/FriendsActivity";
 import MediaHero from "@/components/MediaHero";
 import MovieActions from "@/components/MovieActions";
 import PosterRail from "@/components/PosterRail";
 import { Reveal } from "@/components/Reveal";
 import SagaSection from "@/components/SagaSection";
+import StarRating from "@/components/StarRating";
 import TrailerModal from "@/components/TrailerModal";
 import { formatRuntime } from "@/lib/dates";
 import { getMovie, parseId, TmdbError } from "@/lib/tmdb";
@@ -57,12 +59,14 @@ export default async function FilmPage({ params }: Props) {
         rating={movie.vote_average}
       >
         <MovieActions movieId={movie.id} />
+        <StarRating tmdbId={movie.id} mediaType="movie" />
         <div>
           <TrailerModal trailer={movie.trailer} />
         </div>
       </MediaHero>
 
       <div className="mx-auto flex max-w-6xl flex-col gap-14 overflow-hidden px-4 py-12 sm:px-6 sm:py-16">
+        <FriendsActivity tmdbId={movie.id} mediaType="movie" />
         {movie.saga && (
           <Reveal>
             <SagaSection saga={movie.saga} currentId={movie.id} />

@@ -62,14 +62,32 @@ le linter ; à retirer dès qu'une version de `typescript-eslint` l'intègre.
 - Fonction `delete_my_account()` pour le bouton « Supprimer mon compte » :
   exécuter `supabase/delete_my_account.sql` dans le SQL Editor.
 
+Toutes les lectures et écritures passent par la clé publique depuis le
+navigateur : c'est la **Row Level Security** qui protège les données. Chaque
+règle limite les lignes à `auth.uid() = user_id`, plus la lecture par les amis
+(section suivante).
+
+## Amis et notes
+
+Exécuter `supabase/friends_and_ratings.sql` dans le SQL Editor. Il crée :
+
+- `profiles (id, username)` : pseudo unique (sans tenir compte des majuscules),
+  visible des membres connectés ;
+- `friendships (requester_id, addressee_id, status)` : demandes d'ami, une
+  seule par paire, acceptées uniquement par le destinataire ;
+- `ratings (user_id, tmdb_id, media_type, rating)` : note de 1 à 5 ;
+- `is_friend(other)` et une règle de lecture qui ouvre `user_shows` et
+  `ratings` aux amis. `watched_episodes` reste privée.
+
+Côté interface : `lib/social.ts` (requêtes), `/amis` (pseudo, recherche,
+demandes), `StarRating` et `FriendsActivity` sur les fiches. Tant que le
+script n'a pas été exécuté, les étoiles et l'encart des amis n'apparaissent
+pas, et la page `/amis` affiche une erreur de chargement.
+
 ## Pages légales
 
 `/mentions-legales` et `/confidentialite`. L'adresse de contact et la date de
 mise à jour se règlent dans `lib/site.ts`.
-
-Toutes les lectures et écritures passent par la clé publique depuis le
-navigateur : les deux tables doivent avoir la **Row Level Security** activée,
-avec des règles limitant chaque ligne à `auth.uid() = user_id`.
 
 ## Vérifications
 

@@ -9,4 +9,4 @@ export const SITE_NAME = "My TV-Board";
 export const CONTACT_EMAIL = "";
 
 /** Date de dernière mise à jour des pages légales. */
-export const LEGAL_UPDATED_AT = "3 décembre 2026";
+export const LEGAL_UPDATED_AT = "4 décembre 2026";

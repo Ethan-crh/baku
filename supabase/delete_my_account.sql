@@ -7,6 +7,9 @@
 -- fonction « security definer » (exécutée avec les droits de son
 -- propriétaire) le peut. Elle n'efface que le compte connecté (auth.uid()),
 -- et seuls les utilisateurs connectés peuvent l'appeler.
+--
+-- Pseudo, amitiés et notes (friends_and_ratings.sql) sont effacés
+-- automatiquement avec le compte (« on delete cascade »).
 
 create or replace function public.delete_my_account()
 returns void

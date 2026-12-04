@@ -8,9 +8,11 @@ import { AnimatePresence, motion } from "motion/react";
 import { useAuth } from "@/components/AuthProvider";
 import { useToast } from "@/components/Toast";
 import { useConfirm } from "@/components/useConfirm";
+import { countIncomingRequests } from "@/lib/social";
 import {
   CalendarIcon,
   ChartIcon,
+  FriendsIcon,
   ListIcon,
   LogoutIcon,
   SearchIcon,
@@ -119,11 +121,26 @@ export default function Navbar() {
 
 function AccountMenu() {
   const router = useRouter();
+  const pathname = usePathname();
   const { supabase, user, loading } = useAuth();
   const [open, setOpen] = useState(false);
   const wrapper = useRef<HTMLDivElement>(null);
   const { confirm, dialog } = useConfirm();
   const toast = useToast();
+  const [requests, setRequests] = useState(0);
+
+  // Demandes d'ami en attente, relues à chaque changement de page (on vient
+  // peut-être d'en accepter une). Sans les tables « amis », on n'affiche rien.
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    countIncomingRequests(supabase, user.id)
+      .then((n) => active && setRequests(n))
+      .catch(() => active && setRequests(0));
+    return () => {
+      active = false;
+    };
+  }, [supabase, user, pathname]);
 
   useEffect(() => {
     if (!open) return;
@@ -191,9 +208,16 @@ function AccountMenu() {
         onClick={() => setOpen((v) => !v)}
         aria-label="Mon compte"
         aria-expanded={open}
-        className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-b from-[#a1a1a6] to-[#6e6e73] text-[14px] font-semibold text-white shadow-[inset_0_0_0_0.5px_rgb(0_0_0/0.2)] transition-transform duration-200 active:scale-95"
+        className="relative flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-b from-[#a1a1a6] to-[#6e6e73] text-[14px] font-semibold text-white shadow-[inset_0_0_0_0.5px_rgb(0_0_0/0.2)] transition-transform duration-200 active:scale-95"
       >
         {initial}
+        {requests > 0 && (
+          <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-paper">
+            <span className="sr-only">
+              {requests} demande{requests > 1 ? "s" : ""} d&apos;ami
+            </span>
+          </span>
+        )}
       </button>
 
       <AnimatePresence>
@@ -215,6 +239,19 @@ function AccountMenu() {
               </div>
             </div>
             <div className="mx-3 my-1 h-px bg-hairline" />
+            <Link
+              href="/amis"
+              onClick={() => setOpen(false)}
+              className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[14px] font-medium transition-colors hover:bg-black/5"
+            >
+              <FriendsIcon size={17} />
+              <span className="flex-1">Mes amis</span>
+              {requests > 0 && (
+                <span className="rounded-full bg-accent px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-white">
+                  {requests}
+                </span>
+              )}
+            </Link>
             <button
               onClick={handleLogout}
               className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[14px] font-medium text-danger transition-colors hover:bg-black/5"

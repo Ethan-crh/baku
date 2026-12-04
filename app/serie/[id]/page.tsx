@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import CastRow from "@/components/CastRow";
+import FriendsActivity from "@/components/FriendsActivity";
 import MediaHero from "@/components/MediaHero";
 import PosterRail from "@/components/PosterRail";
 import { Reveal } from "@/components/Reveal";
@@ -10,6 +11,7 @@ import {
   SeriesProvider,
   SeriesStatus,
 } from "@/components/SeriesTracker";
+import StarRating from "@/components/StarRating";
 import TrailerModal from "@/components/TrailerModal";
 import { getShow, parseId, TmdbError } from "@/lib/tmdb";
 import { KIND_LABELS } from "@/lib/types";
@@ -64,12 +66,14 @@ export default async function SeriePage({ params }: Props) {
           rating={show.vote_average}
         >
           <SeriesStatus />
+          <StarRating tmdbId={show.id} mediaType="tv" />
           <div>
             <TrailerModal trailer={show.trailer} />
           </div>
         </MediaHero>
 
         <div className="mx-auto flex max-w-6xl flex-col gap-14 overflow-hidden px-4 py-12 sm:px-6 sm:py-16">
+          <FriendsActivity tmdbId={show.id} mediaType="tv" />
           <SeasonTracker />
           <Reveal>
             <CastRow cast={show.cast} />
