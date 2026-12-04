@@ -56,8 +56,14 @@ export default function SegmentedControl<T extends string>({
             aria-selected={semantics === "tab" ? active : undefined}
             disabled={disabled}
             onClick={() => onChange(option.value)}
-            className={`relative z-0 flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full py-1.5 text-[13px] font-medium ${
-              fill ? "px-1.5 sm:px-3.5" : "px-3.5"
+            className={`relative z-0 flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full py-1.5 font-medium ${
+              // En mode « fill », chaque segment part de la largeur de son
+              // libellé : un mot long (« Abandonné ») garde de la marge au
+              // lieu de toucher le bord d'un segment de même taille.
+              // Sur les plus petits écrans (320 px), texte un peu réduit.
+              fill
+                ? "flex-auto px-2 text-[12px] min-[380px]:px-2.5 min-[380px]:text-[13px] sm:px-3.5"
+                : "flex-1 px-3.5 text-[13px]"
             } transition-colors duration-200 disabled:cursor-not-allowed ${
               active
                 ? "text-ink"

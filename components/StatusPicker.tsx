@@ -32,6 +32,7 @@ export default function StatusPicker({
         <SegmentedControl
           label="Statut de suivi"
           tone={tone}
+          fill
           value={value}
           onChange={onChange}
           disabled={disabled}

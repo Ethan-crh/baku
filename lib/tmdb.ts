@@ -11,6 +11,7 @@ import type {
   MediaKind,
   MediaType,
   MovieDetails,
+  Saga,
   ShowDetails,
   TitleSummary,
   UpcomingMovie,
@@ -395,7 +396,10 @@ type RawMovie = {
   videos?: RawVideos;
   credits?: { cast?: CastMember[] };
   similar?: RawPage;
+  belongs_to_collection?: { id: number; name: string } | null;
 };
+
+type RawCollection = { id: number; name: string; parts?: RawListItem[] };
 
 type RawShow = {
   id: number;
@@ -458,6 +462,9 @@ export async function getMovie(id: number): Promise<MovieDetails> {
     include_video_language: "fr,en",
   });
 
+  const saga = await getCollection(raw.belongs_to_collection?.id);
+  const sagaIds = new Set(saga?.parts.map((p) => p.id));
+
   return {
     id: raw.id,
     title: raw.title,
@@ -476,11 +483,33 @@ export async function getMovie(id: number): Promise<MovieDetails> {
       character: c.character,
       profile_path: c.profile_path,
     })),
+    saga,
+    // Les films de la saga ont leur propre section : pas de doublon ici.
     similar: uniqueItems(raw.similar?.results || [])
-      .filter((item) => item.poster_path && item.id !== raw.id)
+      .filter((item) => item.poster_path && item.id !== raw.id && !sagaIds.has(item.id))
       .slice(0, 16)
       .map((item) => toCard(item, "movie")),
   };
+}
+
+/**
+ * Films d'une même saga (« collection » TMDB), du plus ancien au plus
+ * récent. Les films sans date (annoncés) passent à la fin. Une saga
+ * introuvable n'empêche pas d'afficher la fiche du film.
+ */
+async function getCollection(id: number | undefined): Promise<Saga | null> {
+  if (!id) return null;
+  try {
+    const raw = await tmdb<RawCollection>(`/collection/${id}`);
+    const parts = uniqueItems(raw.parts || [])
+      .sort((a, b) =>
+        (a.release_date || "9999").localeCompare(b.release_date || "9999"),
+      )
+      .map((item) => toCard(item, "movie"));
+    return parts.length > 1 ? { id: raw.id, name: raw.name, parts } : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function getShow(id: number): Promise<ShowDetails> {

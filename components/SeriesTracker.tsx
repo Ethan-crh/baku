@@ -534,6 +534,7 @@ export function SeasonTracker() {
   const today = useToday();
 
   const [picked, setPicked] = useState<number | null>(null);
+  const seasonStrip = useRef<HTMLDivElement>(null);
   const [loaded, setLoaded] = useState<{
     season: number;
     episodes: Episode[];
@@ -569,6 +570,19 @@ export function SeasonTracker() {
     return () => controller.abort();
   }, [active, loadSeason]);
 
+  // Sur mobile, amène la saison active au centre de la bande (sans faire
+  // défiler la page elle-même, contrairement à scrollIntoView).
+  useEffect(() => {
+    const strip = seasonStrip.current;
+    if (!strip || active === null || strip.scrollWidth <= strip.clientWidth) return;
+    const pill = strip.querySelector<HTMLElement>(`[data-season="${active}"]`);
+    if (!pill) return;
+    strip.scrollTo({
+      left: pill.offsetLeft - (strip.clientWidth - pill.offsetWidth) / 2,
+      behavior: "smooth",
+    });
+  }, [active]);
+
   if (seasons.length === 0 || active === null) {
     return (
       <p className="text-[15px] text-muted">
@@ -583,10 +597,14 @@ export function SeasonTracker() {
     <section>
       <h2 className="section-title mb-5 text-[28px] sm:text-[32px]">Épisodes</h2>
 
+      {/* Mobile : bande qui défile au doigt, recentrée sur la saison
+          choisie. Ordinateur : toutes les saisons sur plusieurs lignes, la
+          molette de la souris ne faisant pas défiler une bande horizontale. */}
       <div
+        ref={seasonStrip}
         role="tablist"
         aria-label="Saisons"
-        className="scrollbar-hide -mx-4 mb-5 flex gap-1.5 overflow-x-auto px-4 py-1 sm:-mx-6 sm:px-6"
+        className="scrollbar-hide relative -mx-4 mb-5 flex gap-1.5 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
       >
         {seasons.map((season) => {
           const selected = active === season.season_number;
@@ -599,6 +617,7 @@ export function SeasonTracker() {
             <button
               key={season.id}
               role="tab"
+              data-season={season.season_number}
               aria-selected={selected}
               onClick={() => setPicked(season.season_number)}
               className={`relative z-0 flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-[14px] font-medium transition-colors duration-200 ${

@@ -6,6 +6,7 @@ import MediaHero from "@/components/MediaHero";
 import MovieActions from "@/components/MovieActions";
 import PosterRail from "@/components/PosterRail";
 import { Reveal } from "@/components/Reveal";
+import SagaSection from "@/components/SagaSection";
 import TrailerModal from "@/components/TrailerModal";
 import { formatRuntime } from "@/lib/dates";
 import { getMovie, parseId, TmdbError } from "@/lib/tmdb";
@@ -62,6 +63,11 @@ export default async function FilmPage({ params }: Props) {
       </MediaHero>
 
       <div className="mx-auto flex max-w-6xl flex-col gap-14 overflow-hidden px-4 py-12 sm:px-6 sm:py-16">
+        {movie.saga && (
+          <Reveal>
+            <SagaSection saga={movie.saga} currentId={movie.id} />
+          </Reveal>
+        )}
         <Reveal>
           <CastRow cast={movie.cast} />
         </Reveal>

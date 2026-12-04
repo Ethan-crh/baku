@@ -79,7 +79,15 @@ export type MovieDetails = {
   genres: Genre[];
   trailer: Video | null;
   cast: CastMember[];
+  /** Saga (collection TMDB) dont fait partie le film, s'il y en a une. */
+  saga: Saga | null;
   similar: MediaCard[];
+};
+
+export type Saga = {
+  id: number;
+  name: string;
+  parts: MediaCard[];
 };
 
 export type Season = {
