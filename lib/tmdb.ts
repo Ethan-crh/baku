@@ -396,6 +396,7 @@ type RawMovie = {
   videos?: RawVideos;
   credits?: { cast?: CastMember[] };
   similar?: RawPage;
+  recommendations?: RawPage;
   belongs_to_collection?: { id: number; name: string } | null;
 };
 
@@ -438,6 +439,7 @@ type RawShow = {
     }[];
   };
   similar?: RawPage;
+  recommendations?: RawPage;
 };
 
 const SHOW_STATUS_LABELS: Record<string, string> = {
@@ -458,7 +460,7 @@ function showKind(show: RawShow): MediaKind {
 
 export async function getMovie(id: number): Promise<MovieDetails> {
   const raw = await tmdb<RawMovie>(`/movie/${id}`, {
-    append_to_response: "videos,credits,similar",
+    append_to_response: "videos,credits,similar,recommendations",
     include_video_language: "fr,en",
   });
 
@@ -485,11 +487,51 @@ export async function getMovie(id: number): Promise<MovieDetails> {
     })),
     saga,
     // Les films de la saga ont leur propre section : pas de doublon ici.
-    similar: uniqueItems(raw.similar?.results || [])
-      .filter((item) => item.poster_path && item.id !== raw.id && !sagaIds.has(item.id))
-      .slice(0, 16)
-      .map((item) => toCard(item, "movie")),
+    similar: relatedTitles(raw, "movie", (item) => !sagaIds.has(item.id)),
   };
+}
+
+/**
+ * Titres proches d'un film ou d'une série, du plus pertinent au moins
+ * pertinent :
+ *  1. les recommandations TMDB, fondées sur ce que regardent réellement les
+ *     spectateurs (Hunger Games → Divergente, Le Labyrinthe) ;
+ *  2. si elles sont trop peu nombreuses, la liste « similar », fondée sur
+ *     les mots-clés et bien moins fiable : on n'en garde que les titres qui
+ *     partagent au moins deux genres avec l'original (ou son unique genre).
+ * Dans les deux cas, un titre d'animation n'est proposé que pour un titre
+ * d'animation, et inversement (plus de Shrek à côté de Hunger Games).
+ */
+function relatedTitles(
+  raw: {
+    id: number;
+    genres?: RawGenre[];
+    recommendations?: RawPage;
+    similar?: RawPage;
+  },
+  mediaType: MediaType,
+  keep: (item: RawListItem) => boolean,
+): MediaCard[] {
+  const genres = new Set((raw.genres || []).map((g) => g.id));
+  const animated = genres.has(ANIMATION_GENRE);
+  const needed = Math.min(2, genres.size);
+
+  const fits = (item: RawListItem) =>
+    Boolean(item.poster_path) &&
+    item.id !== raw.id &&
+    keep(item) &&
+    (item.genre_ids || []).includes(ANIMATION_GENRE) === animated;
+
+  const recommended = (raw.recommendations?.results || []).filter(fits);
+  const similar = (raw.similar?.results || []).filter(
+    (item) =>
+      fits(item) &&
+      (item.genre_ids || []).filter((id) => genres.has(id)).length >= needed,
+  );
+
+  return uniqueItems(recommended.length >= 8 ? recommended : [...recommended, ...similar])
+    .slice(0, 16)
+    .map((item) => toCard(item, mediaType));
 }
 
 /**
@@ -560,7 +602,7 @@ export async function getShow(id: number): Promise<ShowDetails> {
   if (BLOCKED_TV_IDS.has(id)) throw new TmdbError(404, "Série indisponible.");
 
   const raw = await tmdb<RawShow>(`/tv/${id}`, {
-    append_to_response: "videos,aggregate_credits,similar",
+    append_to_response: "videos,aggregate_credits,similar,recommendations",
     include_video_language: "fr,en",
   });
 
@@ -592,10 +634,7 @@ export async function getShow(id: number): Promise<ShowDetails> {
       character: c.roles?.[0]?.character || "",
       profile_path: c.profile_path,
     })),
-    similar: uniqueItems(raw.similar?.results || [])
-      .filter((item) => item.poster_path && item.id !== raw.id && isAllowed(item, "tv"))
-      .slice(0, 16)
-      .map((item) => toCard(item, "tv")),
+    similar: relatedTitles(raw, "tv", (item) => isAllowed(item, "tv")),
   };
 }
 
