@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import PosterCard from "@/components/PosterCard";
 import Rail from "@/components/Rail";
+import StatusMenu from "@/components/StatusMenu";
 import { useToast } from "@/components/Toast";
 import { STATUS_LABELS, type Saga, type Status } from "@/lib/types";
 
@@ -96,37 +97,27 @@ export default function SagaSection({
         const status = statuses.get(part.id) ?? null;
         // « En cours » n'est proposé que s'il est déjà enregistré.
         const choices =
-          status === "en_cours" ? [...MOVIE_STATUSES, "en_cours" as const] : MOVIE_STATUSES;
+          status === "en_cours" ? (["a_voir", "en_cours", "termine", "abandonne"] as Status[]) : MOVIE_STATUSES;
 
         return (
           <div key={part.id} className="w-[132px] shrink-0 snap-start sm:w-[160px]">
             <PosterCard item={part} sizes="160px" subtitle={part.year ?? "Prochainement"} />
             {current ? (
-              <p className="mt-2 inline-flex rounded-full bg-ink px-2.5 py-1 text-[12px] font-medium text-white">
+              <p className="mt-2 flex w-full items-center justify-center rounded-full border border-line py-[5px] text-[12px] font-medium text-muted">
                 Ce film
               </p>
             ) : (
               user && (
-                <label className="mt-2 block">
-                  <span className="sr-only">Statut de {part.title}</span>
-                  <select
-                    value={status ?? ""}
+                <div className="mt-2">
+                  <StatusMenu
+                    label={part.title}
+                    value={status}
+                    choices={choices}
+                    labels={MOVIE_LABELS}
                     disabled={saving === part.id}
-                    onChange={(e) => change(part.id, (e.target.value || null) as Status | null)}
-                    className={`w-full cursor-pointer appearance-none rounded-full px-3 py-1.5 text-center text-[12px] font-medium transition-colors disabled:opacity-50 ${
-                      status
-                        ? "bg-ink text-white"
-                        : "bg-fill text-ink hover:bg-fill-strong"
-                    }`}
-                  >
-                    <option value="">{status ? "Retirer de ma liste" : "+ Ajouter"}</option>
-                    {choices.map((s) => (
-                      <option key={s} value={s}>
-                        {MOVIE_LABELS[s]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    onChange={(next) => change(part.id, next)}
+                  />
+                </div>
               )
             )}
           </div>

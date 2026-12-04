@@ -493,20 +493,64 @@ export async function getMovie(id: number): Promise<MovieDetails> {
 }
 
 /**
- * Films d'une même saga (« collection » TMDB), du plus ancien au plus
- * récent. Les films sans date (annoncés) passent à la fin. Une saga
- * introuvable n'empêche pas d'afficher la fiche du film.
+ * Nom de base d'une saga, pour retrouver ses autres collections TMDB :
+ * « Hunger Games (prélogie) - Saga » et « Hunger Games - Saga » donnent
+ * tous deux « Hunger Games ».
+ */
+function sagaBaseName(name: string): string {
+  const base = name
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/\s[-–:]\s.*$/, " ")
+    .replace(/\b(la |les )?(saga|collection|trilogie|franchise)\b/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return base || name;
+}
+
+function sameName(a: string, b: string) {
+  const clean = (s: string) =>
+    s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  return clean(a) === clean(b);
+}
+
+/**
+ * Films d'une même saga, du plus ancien au plus récent. TMDB range parfois
+ * une saga en plusieurs collections (films principaux, prélogie…) : celles
+ * qui portent le même nom de base sont réunies. Les films sans date
+ * (annoncés) passent à la fin. Une saga introuvable n'empêche pas
+ * d'afficher la fiche du film.
  */
 async function getCollection(id: number | undefined): Promise<Saga | null> {
   if (!id) return null;
   try {
-    const raw = await tmdb<RawCollection>(`/collection/${id}`);
-    const parts = uniqueItems(raw.parts || [])
+    const main = await tmdb<RawCollection>(`/collection/${id}`);
+    const base = sagaBaseName(main.name);
+
+    let siblings: RawCollection[] = [];
+    try {
+      const search = await tmdb<{ results?: { id: number; name: string }[] }>(
+        "/search/collection",
+        { query: base },
+      );
+      const ids = (search.results || [])
+        .filter((c) => c.id !== id && sameName(sagaBaseName(c.name), base))
+        .slice(0, 3)
+        .map((c) => c.id);
+      siblings = await Promise.all(ids.map((cid) => tmdb<RawCollection>(`/collection/${cid}`)));
+    } catch {
+      // Sans la recherche, on garde au moins la collection du film.
+    }
+
+    const parts = uniqueItems(
+      [main, ...siblings].flatMap((c) => c.parts || []),
+    )
       .sort((a, b) =>
         (a.release_date || "9999").localeCompare(b.release_date || "9999"),
       )
       .map((item) => toCard(item, "movie"));
-    return parts.length > 1 ? { id: raw.id, name: raw.name, parts } : null;
+
+    if (parts.length < 2) return null;
+    return { id: main.id, name: siblings.length > 0 ? base : main.name, parts };
   } catch {
     return null;
   }
