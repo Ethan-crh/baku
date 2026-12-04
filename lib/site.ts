@@ -1,5 +1,5 @@
-/** Nom du site tel qu'il apparaît dans la barre de navigation. */
-export const SITE_NAME = "My TV-Board";
+/** Nom du site : navigation, pied de page, titres des pages et pages légales. */
+export const SITE_NAME = "Baku";
 
 /**
  * Adresse publique de contact, affichée dans les mentions légales et la

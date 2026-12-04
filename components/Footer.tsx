@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { SITE_NAME } from "@/lib/site";
 
 const TMDB_LOGO =
   "https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg";
@@ -63,7 +64,7 @@ export default function Footer() {
           ))}
         </p>
         <div className="mt-4 flex flex-col gap-2 border-t border-hairline pt-4 sm:flex-row sm:items-center sm:justify-between">
-          <p>My TV-Board — films, séries et animes.</p>
+          <p>{SITE_NAME} — films, séries et animes.</p>
           <nav aria-label="Pied de page" className="flex flex-wrap items-center">
             {LINKS.map((link, i) => (
               <span key={link.href} className="flex items-center">

@@ -9,6 +9,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { useToast } from "@/components/Toast";
 import { useConfirm } from "@/components/useConfirm";
 import { countIncomingRequests } from "@/lib/social";
+import { SITE_NAME } from "@/lib/site";
 import {
   CalendarIcon,
   ChartIcon,
@@ -50,7 +51,7 @@ export default function Navbar() {
               className="h-7 w-7 rounded-[7px] shadow-[0_1px_3px_rgb(0_0_0/0.2)]"
             />
             <span className="text-[17px] font-semibold tracking-[-0.02em]">
-              My TV-Board
+              {SITE_NAME}
             </span>
           </Link>
 

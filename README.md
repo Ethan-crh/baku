@@ -1,4 +1,4 @@
-# My TV-Board (Couzan-desu)
+# Baku
 
 Suivi de films, séries et animes : coche tes épisodes, retrouve les prochaines
 sorties et consulte tes statistiques.
