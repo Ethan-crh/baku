@@ -100,15 +100,20 @@ export default function SagaSection({
           status === "en_cours" ? (["a_voir", "en_cours", "termine", "abandonne"] as Status[]) : MOVIE_STATUSES;
 
         return (
-          <div key={part.id} className="w-[132px] shrink-0 snap-start sm:w-[160px]">
-            <PosterCard item={part} sizes="160px" subtitle={part.year ?? "Prochainement"} />
+          // Colonne étirée à la hauteur de la plus haute carte : le bouton,
+          // poussé en bas, reste au même niveau quelle que soit la longueur
+          // du titre (une ou deux lignes).
+          <div key={part.id} className="flex w-[132px] shrink-0 snap-start flex-col sm:w-[160px]">
+            <div className="mb-2">
+              <PosterCard item={part} sizes="160px" subtitle={part.year ?? "Prochainement"} />
+            </div>
             {current ? (
-              <p className="mt-2 flex w-full items-center justify-center rounded-full border border-line py-[5px] text-[12px] font-medium text-muted">
+              <p className="mt-auto flex w-full items-center justify-center rounded-full border border-line py-[5px] text-[12px] font-medium text-muted">
                 Ce film
               </p>
             ) : (
               user && (
-                <div className="mt-2">
+                <div className="mt-auto">
                   <StatusMenu
                     label={part.title}
                     value={status}
