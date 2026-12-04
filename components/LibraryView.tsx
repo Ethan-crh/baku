@@ -9,15 +9,33 @@ import { Poster, mediaHref } from "@/components/PosterCard";
 import ProgressBar from "@/components/ProgressBar";
 import SegmentedControl from "@/components/SegmentedControl";
 import Skeleton from "@/components/Skeleton";
-import { KIND_LABELS, STATUS_LABELS, STATUS_ORDER, type Status } from "@/lib/types";
+import {
+  KIND_LABELS,
+  STATUS_LABELS,
+  STATUS_ORDER,
+  type MediaKind,
+  type Status,
+} from "@/lib/types";
 import { useLibrary, type LibraryEntry } from "@/lib/useLibrary";
 
 const GRID = "grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3";
 const EASE = [0.16, 1, 0.3, 1] as const;
 
+const KIND_FILTERS: { value: MediaKind; label: string; none: string }[] = [
+  { value: "movie", label: "Films", none: "Aucun film" },
+  { value: "tv", label: "Séries", none: "Aucune série" },
+  { value: "anime", label: "Animes", none: "Aucun anime" },
+];
+
+/** Type d'un titre, même si son résumé TMDB n'a pas pu être chargé. */
+function kindOf(entry: LibraryEntry): MediaKind {
+  return entry.summary?.kind ?? (entry.media_type === "movie" ? "movie" : "tv");
+}
+
 export default function LibraryView() {
   const library = useLibrary();
   const [picked, setPicked] = useState<Status | null>(null);
+  const [kind, setKind] = useState<MediaKind | null>(null);
 
   if (library.phase === "loading") {
     return (
@@ -60,9 +78,18 @@ export default function LibraryView() {
     );
   }
 
+  const kindCounts = new Map<MediaKind, number>();
+  for (const entry of entries) {
+    const k = kindOf(entry);
+    kindCounts.set(k, (kindCounts.get(k) || 0) + 1);
+  }
+  // Le filtre n'a d'intérêt que si la liste mélange plusieurs types.
+  const kindFilters = KIND_FILTERS.filter((f) => kindCounts.has(f.value));
+  const filtered = kind ? entries.filter((entry) => kindOf(entry) === kind) : entries;
+
   const byStatus = new Map<Status, LibraryEntry[]>();
   for (const status of STATUS_ORDER) byStatus.set(status, []);
-  for (const entry of entries) byStatus.get(entry.status)?.push(entry);
+  for (const entry of filtered) byStatus.get(entry.status)?.push(entry);
 
   // Onglet par défaut : le premier statut non vide.
   const active =
@@ -94,11 +121,31 @@ export default function LibraryView() {
             ),
           }))}
         />
+
+        {kindFilters.length > 1 && (
+          <div role="group" aria-label="Type" className="mt-4 flex flex-wrap gap-2">
+            {[{ value: null, label: "Tout" }, ...kindFilters].map((filter) => {
+              const count = filter.value ? kindCounts.get(filter.value)! : entries.length;
+              return (
+                <button
+                  key={filter.label}
+                  type="button"
+                  aria-pressed={kind === filter.value}
+                  onClick={() => setKind(filter.value)}
+                  className="chip"
+                >
+                  {filter.label}
+                  <span className="text-[12px] tabular-nums opacity-50">{count}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       <AnimatePresence mode="wait">
         <motion.div
-          key={active}
+          key={`${active}-${kind ?? "all"}`}
           role="tabpanel"
           initial="hidden"
           animate="show"
@@ -107,7 +154,9 @@ export default function LibraryView() {
         >
           {visible.length === 0 ? (
             <p className="py-12 text-center text-[15px] text-muted">
-              Aucun titre dans « {STATUS_LABELS[active]} » pour l&apos;instant.
+              {kind
+                ? `${KIND_FILTERS.find((f) => f.value === kind)!.none} dans « ${STATUS_LABELS[active]} ».`
+                : `Aucun titre dans « ${STATUS_LABELS[active]} » pour l'instant.`}
             </p>
           ) : (
             <div className={GRID}>
