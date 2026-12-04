@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import Providers from "@/components/Providers";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { SITE_NAME } from "@/lib/site";
 import "./globals.css";
 
 // Inter sert de repli là où SF Pro (police système Apple) n'existe pas.
@@ -14,8 +15,8 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: "My TV-Board — suis tes films, séries et animes",
-    template: "%s · My TV-Board",
+    default: `${SITE_NAME} — suis tes films, séries et animes`,
+    template: `%s · ${SITE_NAME}`,
   },
   description: "Suis ta progression dans tes films, séries et animes.",
   manifest: "/manifest.json",
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "My TV-Board",
+    title: SITE_NAME,
   },
 };
 

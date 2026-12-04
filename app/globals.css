@@ -355,6 +355,61 @@
   padding-bottom: env(safe-area-inset-bottom);
 }
 
+/* -------------------------------------------------------------------------
+   Loader Baku (components/BakuLoader.tsx) : la hampe, la boucle du haut puis
+   celle du bas se peignent, le soleil apparaît, puis tout s'efface et
+   recommence. Sans animation, le logo reste affiché tel quel.
+   ------------------------------------------------------------------------- */
+.baku-stroke {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.baku-loader-mark {
+  animation: baku-fade 2.6s var(--ease-apple) infinite;
+}
+.baku-stroke-1 {
+  animation: baku-stroke-1 2.6s ease-in-out infinite;
+}
+.baku-stroke-2 {
+  animation: baku-stroke-2 2.6s ease-in-out infinite;
+}
+.baku-stroke-3 {
+  animation: baku-stroke-3 2.6s ease-in-out infinite;
+}
+.baku-sun {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: baku-sun 2.6s var(--ease-out-expo) infinite;
+}
+@keyframes baku-stroke-1 {
+  0% { stroke-dashoffset: 1; }
+  18%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes baku-stroke-2 {
+  0%, 16% { stroke-dashoffset: 1; }
+  34%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes baku-stroke-3 {
+  0%, 32% { stroke-dashoffset: 1; }
+  52%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes baku-sun {
+  0%, 54% { opacity: 0; transform: scale(0); }
+  66%, 100% { opacity: 1; transform: scale(1); }
+}
+@keyframes baku-fade {
+  0%, 84% { opacity: 1; }
+  96%, 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .baku-loader-mark,
+  .baku-stroke,
+  .baku-sun {
+    animation: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
