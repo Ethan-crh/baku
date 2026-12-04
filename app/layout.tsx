@@ -3,7 +3,7 @@ import { Inter } from "next/font/google";
 import Providers from "@/components/Providers";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 // Inter sert de repli là où SF Pro (police système Apple) n'existe pas.
@@ -14,11 +14,22 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: `${SITE_NAME} — suis tes films, séries et animes`,
     template: `%s · ${SITE_NAME}`,
   },
   description: "Suis ta progression dans tes films, séries et animes.",
+  // Seulement ce qui vaut pour tout le site : un openGraph défini ici est
+  // hérité tel quel par chaque page. Sans og:title ni og:description, les
+  // aperçus de partage reprennent le titre et la description de la page.
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    siteName: SITE_NAME,
+    images: [{ url: "/logo.png", width: 512, height: 512, alt: SITE_NAME }],
+  },
+  twitter: { card: "summary" },
   manifest: "/manifest.json",
   icons: {
     icon: "/logo-64.png",
