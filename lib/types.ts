@@ -140,6 +140,10 @@ export type TitleSummary = {
   kind: MediaKind;
   title: string;
   poster_path: string | null;
+  /** Date de sortie (films) ou de première diffusion (séries). */
+  release_date: string | null;
+  /** Note moyenne TMDB, sur 10. */
+  vote_average: number;
   genres: string[];
   /** Films : durée du film. Séries : durée typique d'un épisode. */
   runtime: number;

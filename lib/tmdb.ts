@@ -679,6 +679,8 @@ export async function getTitleSummary(
       kind: "movie",
       title: raw.title,
       poster_path: raw.poster_path,
+      release_date: raw.release_date || null,
+      vote_average: raw.vote_average || 0,
       genres: (raw.genres || []).map((g) => g.name),
       runtime: raw.runtime || DEFAULT_MOVIE_MINUTES,
       number_of_episodes: 1,
@@ -695,6 +697,8 @@ export async function getTitleSummary(
     kind,
     title: raw.name,
     poster_path: raw.poster_path,
+    release_date: raw.first_air_date || null,
+    vote_average: raw.vote_average || 0,
     genres: (raw.genres || []).map((g) => g.name),
     runtime:
       raw.episode_run_time?.[0] ||

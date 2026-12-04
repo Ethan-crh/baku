@@ -4,11 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import EmptyState, { SignInPrompt } from "@/components/EmptyState";
-import { AlertIcon, CheckIcon, ListIcon } from "@/components/Icons";
+import { AlertIcon, CheckIcon, ListIcon, StarIcon } from "@/components/Icons";
 import { Poster, mediaHref } from "@/components/PosterCard";
 import ProgressBar from "@/components/ProgressBar";
 import SegmentedControl from "@/components/SegmentedControl";
 import Skeleton from "@/components/Skeleton";
+import SortMenu from "@/components/SortMenu";
 import {
   KIND_LABELS,
   STATUS_LABELS,
@@ -27,6 +28,50 @@ const KIND_FILTERS: { value: MediaKind; label: string; none: string }[] = [
   { value: "anime", label: "Animes", none: "Aucun anime" },
 ];
 
+type SortKey = "title" | "added" | "mine" | "tmdb" | "year";
+
+const SORT_STORAGE = "library-sort";
+const SORT_LABELS: Record<SortKey, string> = {
+  title: "Titre (A → Z)",
+  added: "Derniers ajoutés",
+  mine: "Ma note",
+  tmdb: "Note TMDB",
+  year: "Année de sortie",
+};
+
+function byTitle(a: LibraryEntry, b: LibraryEntry) {
+  return (a.summary?.title || "").localeCompare(b.summary?.title || "", "fr");
+}
+
+/**
+ * Tri décroissant sur une valeur (la plus grande d'abord) ; les titres sans
+ * valeur passent à la fin, et l'ordre alphabétique départage les égalités.
+ */
+function descending(value: (entry: LibraryEntry) => number | string | null | undefined) {
+  return (a: LibraryEntry, b: LibraryEntry) => {
+    const va = value(a) || null;
+    const vb = value(b) || null;
+    if (va === vb) return byTitle(a, b);
+    if (va === null) return 1;
+    if (vb === null) return -1;
+    return va > vb ? -1 : 1;
+  };
+}
+
+const COMPARE: Record<SortKey, (a: LibraryEntry, b: LibraryEntry) => number> = {
+  title: byTitle,
+  added: descending((e) => e.created_at),
+  mine: descending((e) => e.rating),
+  tmdb: descending((e) => e.summary?.vote_average),
+  year: descending((e) => e.summary?.release_date),
+};
+
+function storedSort(): SortKey {
+  if (typeof window === "undefined") return "title";
+  const saved = window.localStorage.getItem(SORT_STORAGE);
+  return saved && saved in SORT_LABELS ? (saved as SortKey) : "title";
+}
+
 /** Type d'un titre, même si son résumé TMDB n'a pas pu être chargé. */
 function kindOf(entry: LibraryEntry): MediaKind {
   return entry.summary?.kind ?? (entry.media_type === "movie" ? "movie" : "tv");
@@ -36,6 +81,13 @@ export default function LibraryView() {
   const library = useLibrary();
   const [picked, setPicked] = useState<Status | null>(null);
   const [kind, setKind] = useState<MediaKind | null>(null);
+  // Le tri choisi est retenu d'une visite à l'autre.
+  const [sortKey, setSortKey] = useState<SortKey>(storedSort);
+
+  function changeSort(next: SortKey) {
+    setSortKey(next);
+    window.localStorage.setItem(SORT_STORAGE, next);
+  }
 
   if (library.phase === "loading") {
     return (
@@ -94,9 +146,14 @@ export default function LibraryView() {
   // Onglet par défaut : le premier statut non vide.
   const active =
     picked ?? STATUS_ORDER.find((s) => byStatus.get(s)!.length > 0) ?? "en_cours";
-  const visible = [...byStatus.get(active)!].sort((a, b) =>
-    (a.summary?.title || "").localeCompare(b.summary?.title || "", "fr"),
+  // « Derniers ajoutés » et « Ma note » n'apparaissent que si l'info existe.
+  const sortKeys = (Object.keys(SORT_LABELS) as SortKey[]).filter(
+    (key) =>
+      (key !== "added" || entries.some((e) => e.created_at)) &&
+      (key !== "mine" || entries.some((e) => e.rating)),
   );
+  const sort = sortKeys.includes(sortKey) ? sortKey : "title";
+  const visible = [...byStatus.get(active)!].sort(COMPARE[sort]);
 
   return (
     <>
@@ -122,30 +179,39 @@ export default function LibraryView() {
           }))}
         />
 
-        {kindFilters.length > 1 && (
-          <div role="group" aria-label="Type" className="mt-4 flex flex-wrap gap-2">
-            {[{ value: null, label: "Tout" }, ...kindFilters].map((filter) => {
-              const count = filter.value ? kindCounts.get(filter.value)! : entries.length;
-              return (
-                <button
-                  key={filter.label}
-                  type="button"
-                  aria-pressed={kind === filter.value}
-                  onClick={() => setKind(filter.value)}
-                  className="chip"
-                >
-                  {filter.label}
-                  <span className="text-[12px] tabular-nums opacity-50">{count}</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+          {kindFilters.length > 1 ? (
+            <div role="group" aria-label="Type" className="flex flex-wrap gap-2">
+              {[{ value: null, label: "Tout" }, ...kindFilters].map((filter) => {
+                const count = filter.value ? kindCounts.get(filter.value)! : entries.length;
+                return (
+                  <button
+                    key={filter.label}
+                    type="button"
+                    aria-pressed={kind === filter.value}
+                    onClick={() => setKind(filter.value)}
+                    className="chip"
+                  >
+                    {filter.label}
+                    <span className="text-[12px] tabular-nums opacity-50">{count}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <span />
+          )}
+          <SortMenu
+            value={sort}
+            onChange={changeSort}
+            options={sortKeys.map((key) => ({ value: key, label: SORT_LABELS[key] }))}
+          />
+        </div>
       </div>
 
       <AnimatePresence mode="wait">
         <motion.div
-          key={`${active}-${kind ?? "all"}`}
+          key={`${active}-${kind ?? "all"}-${sort}`}
           role="tabpanel"
           initial="hidden"
           animate="show"
@@ -198,8 +264,18 @@ function LibraryCard({ entry }: { entry: LibraryEntry }) {
         className="w-[76px] shrink-0 self-start !rounded-[10px] shadow-[0_2px_8px_rgb(0_0_0/0.12)]"
       />
       <div className="flex min-w-0 flex-1 flex-col py-0.5">
-        <p className="text-[12px] font-semibold text-muted">
+        <p className="flex items-center gap-1 text-[12px] font-semibold text-muted">
           {summary ? KIND_LABELS[summary.kind] : "—"}
+          {summary?.release_date && <span>· {summary.release_date.slice(0, 4)}</span>}
+          {entry.rating && (
+            <span
+              className="ml-auto flex items-center gap-0.5 tabular-nums text-ink-soft"
+              aria-label={`Ma note : ${entry.rating} sur 5`}
+            >
+              <StarIcon size={11} className="text-star" />
+              {entry.rating}
+            </span>
+          )}
         </p>
         <p className="mt-0.5 line-clamp-2 text-[17px] font-semibold leading-snug tracking-[-0.015em]">
           {title}

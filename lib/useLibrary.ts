@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import {
+  fetchMyRatings,
   fetchTitleSummaries,
   fetchUserShows,
   fetchWatchedCounts,
@@ -16,6 +17,8 @@ export type LibraryEntry = UserShow & {
   summary: TitleSummary | null;
   /** Épisodes vus (séries), plafonné au nombre d'épisodes existants. */
   watched: number;
+  /** Ma note, de 1 à 5. */
+  rating: number | null;
 };
 
 export type LibraryState =
@@ -43,9 +46,10 @@ export function useLibrary(): LibraryState {
     let active = true;
 
     (async () => {
-      const [shows, counts] = await Promise.all([
+      const [shows, counts, ratings] = await Promise.all([
         fetchUserShows(supabase, userId),
         fetchWatchedCounts(supabase, userId),
+        fetchMyRatings(supabase, userId),
       ]);
       const summaries = await fetchTitleSummaries(shows);
 
@@ -56,6 +60,7 @@ export function useLibrary(): LibraryState {
           ...show,
           summary,
           watched: summary ? Math.min(seen, summary.number_of_episodes) : seen,
+          rating: ratings.get(titleKey(show.media_type, show.tmdb_id)) ?? null,
         };
       });
     })()

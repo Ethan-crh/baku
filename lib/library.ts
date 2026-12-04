@@ -9,6 +9,8 @@ export type UserShow = {
   tmdb_id: number;
   media_type: MediaType;
   status: Status;
+  /** Date d'ajout, si la table a la colonne (supabase/user_shows_created_at.sql). */
+  created_at?: string | null;
 };
 
 const PAGE_SIZE = 1000;
@@ -37,11 +39,38 @@ export async function fetchUserShows(
   return fetchAllRows<UserShow>((from, to) =>
     supabase
       .from("user_shows")
-      .select("tmdb_id, media_type, status")
+      // « * » plutôt qu'une liste : created_at n'existe pas forcément, et
+      // nommer une colonne absente ferait échouer toute la requête.
+      .select("*")
       .eq("user_id", userId)
       .order("tmdb_id")
       .range(from, to),
   );
+}
+
+/**
+ * Notes de l'utilisateur, par titre (clé `titleKey`). Vide si la table des
+ * notes n'existe pas encore.
+ */
+export async function fetchMyRatings(
+  supabase: SupabaseClient,
+  userId: string,
+): Promise<Map<string, number>> {
+  try {
+    const rows = await fetchAllRows<{ tmdb_id: number; media_type: MediaType; rating: number }>(
+      (from, to) =>
+        supabase
+          .from("ratings")
+          .select("tmdb_id, media_type, rating")
+          .eq("user_id", userId)
+          .order("tmdb_id")
+          .order("media_type")
+          .range(from, to),
+    );
+    return new Map(rows.map((r) => [titleKey(r.media_type, r.tmdb_id), r.rating]));
+  } catch {
+    return new Map();
+  }
 }
 
 /** Nombre d'épisodes vus par série, pour tout le compte. */

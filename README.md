@@ -61,6 +61,9 @@ le linter ; à retirer dès qu'une version de `typescript-eslint` l'intègre.
   (lecture, ajout, suppression ; modification sur `user_shows` seulement).
 - Fonction `delete_my_account()` pour le bouton « Supprimer mon compte » :
   exécuter `supabase/delete_my_account.sql` dans le SQL Editor.
+- Colonne `user_shows.created_at` pour le tri « Derniers ajoutés » de Mes
+  listes : exécuter `supabase/user_shows_created_at.sql`. Sans elle, ce tri
+  n'est simplement pas proposé.
 
 Toutes les lectures et écritures passent par la clé publique depuis le
 navigateur : c'est la **Row Level Security** qui protège les données. Chaque
