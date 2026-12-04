@@ -12,9 +12,10 @@ const STATEMENT =
   "Fini de chercher où tu t'étais arrêté. Chaque épisode coché, chaque sortie à venir, chaque heure passée devant l'écran : tout est là, au même endroit.";
 
 export default async function Home() {
-  const [backdrops, films, animes] = await Promise.all([
+  const [backdrops, films, series, animes] = await Promise.all([
     getBackdrops().catch(() => []),
     getTopItems("films", 20).catch(() => []),
+    getTopItems("series", 20).catch(() => []),
     getTopItems("animes", 20).catch(() => []),
   ]);
 
@@ -41,10 +42,13 @@ export default async function Home() {
         <FeatureBento />
       </section>
 
-      {(films.length > 0 || animes.length > 0) && (
+      {(films.length > 0 || series.length > 0 || animes.length > 0) && (
         <section className="mx-auto mt-24 flex max-w-6xl flex-col gap-10 overflow-hidden px-4 sm:mt-32 sm:px-6">
           <Reveal>
             <PosterRail eyebrow="Tendances" title="Top films" items={films} ranked />
+          </Reveal>
+          <Reveal>
+            <PosterRail eyebrow="Tendances" title="Top séries" items={series} ranked />
           </Reveal>
           <Reveal>
             <PosterRail eyebrow="Tendances" title="Top animes" items={animes} ranked />

@@ -178,29 +178,44 @@ function EpisodesMock() {
   );
 }
 
+const MOCK_RELEASES = [
+  { when: "Demain", title: "Tokyo Afterglow", detail: "S3 E5 · La lame et le serment", film: false },
+  { when: "Mer. 27", title: "Les Marées d'acier", detail: "Au cinéma", film: true },
+];
+
 function CalendarMock() {
   const [ref, visible] = useAppear();
   return (
-    <div ref={ref} className="mt-auto flex items-center gap-4 pt-8" aria-hidden="true">
+    <div ref={ref} className="mt-auto flex flex-col gap-3 pt-8" aria-hidden="true">
       <motion.div
         initial={{ rotate: -12, scale: 0.8, opacity: 0 }}
         animate={visible ? { rotate: -4, scale: 1, opacity: 1 } : undefined}
         transition={{ type: "spring", stiffness: 220, damping: 16, delay: 0.3 }}
-        className="flex h-[88px] w-[88px] shrink-0 flex-col items-center rounded-[22px] bg-white pt-2.5 text-ink shadow-[0_10px_30px_rgb(0_0_0/0.4)]"
+        className="mb-2 flex h-[88px] w-[88px] shrink-0 flex-col items-center rounded-[22px] bg-white pt-2.5 text-ink shadow-[0_10px_30px_rgb(0_0_0/0.4)]"
       >
-        <span className="text-[11px] font-semibold uppercase text-[#ff3b30]">ven.</span>
-        <span className="text-[44px] font-light leading-[1.05] tracking-tight">22</span>
+        <span className="text-[11px] font-semibold uppercase text-[#ff3b30]">lun.</span>
+        <span className="text-[44px] font-light leading-[1.05] tracking-tight">25</span>
       </motion.div>
-      <motion.div
-        initial={{ x: 24, opacity: 0 }}
-        animate={visible ? { x: 0, opacity: 1 } : undefined}
-        transition={{ duration: 0.7, ease: EASE, delay: 0.6 }}
-        className="min-w-0 rounded-2xl bg-white/10 px-4 py-3 backdrop-blur"
-      >
-        <p className="text-[12px] font-semibold text-link-dark">Demain</p>
-        <p className="truncate text-[15px] font-semibold">Tokyo Afterglow</p>
-        <p className="truncate text-[13px] text-white/60">S3 E5 · La lame et le serment</p>
-      </motion.div>
+      {MOCK_RELEASES.map((item, i) => (
+        <motion.div
+          key={item.title}
+          initial={{ x: 24, opacity: 0 }}
+          animate={visible ? { x: 0, opacity: 1 } : undefined}
+          transition={{ duration: 0.7, ease: EASE, delay: 0.6 + i * 0.15 }}
+          className="flex min-w-0 items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 backdrop-blur"
+        >
+          <div className="min-w-0 flex-1">
+            <p className={`text-[12px] font-semibold ${i === 0 ? "text-link-dark" : "text-white/55"}`}>
+              {item.when}
+            </p>
+            <p className="truncate text-[15px] font-semibold">{item.title}</p>
+            <p className="truncate text-[13px] text-white/60">{item.detail}</p>
+          </div>
+          <span className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-medium text-white/70">
+            {item.film ? "Film" : "Série"}
+          </span>
+        </motion.div>
+      ))}
     </div>
   );
 }

@@ -14,8 +14,8 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: "Couzan-desu — suis tes films, séries et animes",
-    template: "%s · Couzan-desu",
+    default: "My TV-Board — suis tes films, séries et animes",
+    template: "%s · My TV-Board",
   },
   description: "Suis ta progression dans tes films, séries et animes.",
   manifest: "/manifest.json",
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Couzan-desu",
+    title: "My TV-Board",
   },
 };
 

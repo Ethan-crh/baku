@@ -18,7 +18,7 @@ const LEGAL_LINKS = [
 
 export default function Footer() {
   return (
-    <footer className="mt-24 border-t border-hairline bg-paper sm:mt-32">
+    <footer className="mt-12 border-t border-hairline bg-paper sm:mt-16">
       <div className="mx-auto max-w-6xl px-4 py-8 text-[12px] leading-relaxed text-muted sm:px-6">
         <a
           href="https://www.themoviedb.org"

@@ -20,7 +20,7 @@ import Skeleton from "@/components/Skeleton";
 import StatusPicker from "@/components/StatusPicker";
 import { useToast } from "@/components/Toast";
 import { useConfirm } from "@/components/useConfirm";
-import { formatRuntime, formatShortDay } from "@/lib/dates";
+import { formatRuntime, formatShortDay, todayISO } from "@/lib/dates";
 import { tmdbImage } from "@/lib/images";
 import { episodeKey, fetchWatchedEpisodes } from "@/lib/library";
 import { STATUS_LABELS, type Episode, type Season, type Status } from "@/lib/types";
@@ -213,18 +213,24 @@ export function SeriesProvider({
     [supabase, userId, showId, reloadWatched],
   );
 
-  /** Tous les épisodes des saisons régulières jusqu'à `maxSeason` incluse. */
+  /**
+   * Tous les épisodes déjà diffusés des saisons régulières jusqu'à
+   * `maxSeason` incluse : on ne coche pas un épisode qui n'est pas sorti.
+   */
   const collectEpisodes = useCallback(
     async (maxSeason: number): Promise<EpisodeRef[]> => {
+      const today = todayISO();
       const targets = seasons.filter(
         (s) => s.season_number > 0 && s.season_number <= maxSeason,
       );
       const lists = await Promise.all(
         targets.map(async (s) =>
-          (await loadSeason(s.season_number)).map((ep) => ({
-            season: s.season_number,
-            episode: ep.episode_number,
-          })),
+          (await loadSeason(s.season_number))
+            .filter((ep) => !ep.air_date || ep.air_date <= today)
+            .map((ep) => ({
+              season: s.season_number,
+              episode: ep.episode_number,
+            })),
         ),
       );
       return lists.flat();
@@ -606,7 +612,10 @@ export function SeasonTracker() {
         aria-label="Saisons"
         className="scrollbar-hide relative -mx-4 mb-5 flex gap-1.5 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
       >
-        {seasons.map((season) => {
+        {/* Les épisodes spéciaux (saison 0) passent après les saisons. */}
+        {[...seasons]
+          .sort((a, b) => Number(a.season_number === 0) - Number(b.season_number === 0))
+          .map((season) => {
           const selected = active === season.season_number;
           const seen = Math.min(
             watchedBySeason.get(season.season_number) || 0,
@@ -717,7 +726,15 @@ export function SeasonTracker() {
                 watched={watched.has(episodeKey(active, ep.episode_number))}
                 upcoming={Boolean(today && ep.air_date && ep.air_date > today)}
                 signedIn={signedIn}
-                disabled={!signedIn || !ready || busy}
+                // Un épisode pas encore sorti ne se coche pas (mais se décoche
+                // s'il l'a été avant cette règle).
+                disabled={
+                  !signedIn ||
+                  !ready ||
+                  busy ||
+                  (Boolean(today && ep.air_date && ep.air_date > today) &&
+                    !watched.has(episodeKey(active, ep.episode_number)))
+                }
                 onToggle={() =>
                   series.toggleEpisode(active, ep.episode_number, current.episodes)
                 }
@@ -767,6 +784,7 @@ function EpisodeRow({
           role="checkbox"
           aria-checked={watched}
           aria-label={`Épisode ${episode.episode_number} vu`}
+          title={upcoming && !watched ? "Pas encore diffusé" : undefined}
           disabled={disabled}
           onClick={onToggle}
           whileTap={disabled ? undefined : { scale: 0.85 }}
