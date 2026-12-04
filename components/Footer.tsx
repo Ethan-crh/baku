@@ -1,4 +1,8 @@
+import Image from "next/image";
 import Link from "next/link";
+
+const TMDB_LOGO =
+  "https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg";
 
 const LINKS = [
   { href: "/recherche", label: "Explorer" },
@@ -16,6 +20,25 @@ export default function Footer() {
   return (
     <footer className="mt-24 border-t border-hairline bg-paper sm:mt-32">
       <div className="mx-auto max-w-6xl px-4 py-8 text-[12px] leading-relaxed text-muted sm:px-6">
+        <a
+          href="https://www.themoviedb.org"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="The Movie Database (TMDB)"
+          className="mb-3 inline-block"
+        >
+          {/* Logo officiel, servi par TMDB (fichier fourni sur leur page
+              « Logos & Attribution »). Plus discret que le logo du site,
+              comme le demandent leurs conditions. */}
+          <Image
+            src={TMDB_LOGO}
+            alt="The Movie Database (TMDB)"
+            width={92}
+            height={12}
+            unoptimized
+            className="h-3 w-auto"
+          />
+        </a>
         <p>
           Ce produit utilise l&apos;API TMDB mais n&apos;est ni approuvé ni
           certifié par TMDB. Affiches, résumés et informations ©{" "}
