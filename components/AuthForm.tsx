@@ -8,6 +8,14 @@ import { motion } from "motion/react";
 import { useAuth } from "@/components/AuthProvider";
 import { AlertIcon, MailIcon } from "@/components/Icons";
 
+/**
+ * Longueur minimale à l'inscription. À garder égale au réglage Supabase
+ * (Authentication → Sign In / Providers → Email → Minimum password length).
+ * Pas imposée à la connexion : les comptes créés avec l'ancien minimum (6)
+ * doivent pouvoir se connecter.
+ */
+const MIN_PASSWORD_LENGTH = 8;
+
 /** Messages d'erreur Supabase (en anglais) → français. */
 function translateError(message: string): string {
   const m = message.toLowerCase();
@@ -15,7 +23,8 @@ function translateError(message: string): string {
   if (m.includes("email not confirmed"))
     return "Ton email n'est pas encore confirmé. Clique sur le lien reçu par mail.";
   if (m.includes("already registered")) return "Un compte existe déjà avec cet email.";
-  if (m.includes("password should be")) return "Le mot de passe doit faire au moins 6 caractères.";
+  if (m.includes("password should be"))
+    return `Le mot de passe doit faire au moins ${MIN_PASSWORD_LENGTH} caractères.`;
   if (m.includes("rate limit") || m.includes("too many"))
     return "Trop de tentatives. Patiente quelques minutes.";
   if (m.includes("valid email") || m.includes("invalid format"))
@@ -151,10 +160,10 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
                   onChange={(e) => setPassword(e.target.value)}
                   className="field"
                   required
-                  minLength={6}
+                  minLength={mode === "signup" ? MIN_PASSWORD_LENGTH : undefined}
                 />
                 <label htmlFor="auth-password">
-                  Mot de passe{mode === "signup" && " (6 caractères min.)"}
+                  Mot de passe{mode === "signup" && ` (${MIN_PASSWORD_LENGTH} caractères min.)`}
                 </label>
               </div>
 

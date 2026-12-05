@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { badRequest } from "@/lib/api";
+import { createClient } from "@/lib/supabase/server";
 import { getTitleSummary } from "@/lib/tmdb";
 import type { MediaType, TitleSummary } from "@/lib/types";
 
@@ -10,8 +11,18 @@ const MAX_ITEMS = 50;
  *   /api/titles?items=tv:1399,movie:603
  * Les titres introuvables (supprimés de TMDB) sont simplement absents de la
  * réponse.
+ *
+ * Réservée aux membres connectés (seules leurs listes l'appellent) : chaque
+ * requête peut déclencher jusqu'à 50 appels TMDB, et une route publique
+ * permettrait à n'importe qui d'épuiser le quota de la clé.
  */
 export async function GET(request: NextRequest) {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getClaims();
+  if (!auth?.claims?.sub) {
+    return NextResponse.json({ error: "Connexion requise." }, { status: 401 });
+  }
+
   const raw = request.nextUrl.searchParams.get("items") || "";
   if (!/^(tv|movie):\d{1,9}(,(tv|movie):\d{1,9})*$/.test(raw)) {
     return badRequest("Paramètre 'items' invalide.");

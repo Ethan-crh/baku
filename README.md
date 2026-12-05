@@ -52,6 +52,11 @@ le linter ; à retirer dès qu'une version de `typescript-eslint` l'intègre.
 
 ## Base de données attendue (Supabase)
 
+Scripts à exécuter dans le SQL Editor, dans cet ordre (tous peuvent être
+relancés sans risque) : `supabase/schema.sql`,
+`supabase/user_shows_created_at.sql`, `supabase/friends_and_ratings.sql`,
+`supabase/delete_my_account.sql`.
+
 - `user_shows (user_id, tmdb_id, media_type, status)` — unique sur
   `(user_id, tmdb_id, media_type)` ; `status` ∈ `a_voir`, `en_cours`,
   `termine`, `abandonne`.
@@ -59,6 +64,8 @@ le linter ; à retirer dès qu'une version de `typescript-eslint` l'intègre.
   sur ces quatre colonnes.
 - RLS activée sur les deux tables : chaque règle vérifie `auth.uid() = user_id`
   (lecture, ajout, suppression ; modification sur `user_shows` seulement).
+  Tables, règles, valeurs autorisées et plafonds par compte (10 000 titres,
+  100 000 épisodes cochés) : `supabase/schema.sql`.
 - Fonction `delete_my_account()` pour le bouton « Supprimer mon compte » :
   exécuter `supabase/delete_my_account.sql` dans le SQL Editor.
 - Colonne `user_shows.created_at` pour le tri « Derniers ajoutés » de Mes
@@ -81,11 +88,25 @@ Exécuter `supabase/friends_and_ratings.sql` dans le SQL Editor. Il crée :
 - `ratings (user_id, tmdb_id, media_type, rating)` : note de 1 à 5 ;
 - `is_friend(other)` et une règle de lecture qui ouvre `user_shows` et
   `ratings` aux amis. `watched_episodes` reste privée.
+- Anti-spam : 50 demandes d'ami en attente au plus par compte. La date
+  d'inscription (`profiles.created_at`) n'est pas lisible par les membres.
 
 Côté interface : `lib/social.ts` (requêtes), `/amis` (pseudo, recherche,
 demandes), `StarRating` et `FriendsActivity` sur les fiches. Tant que le
 script n'a pas été exécuté, les étoiles et l'encart des amis n'apparaissent
 pas, et la page `/amis` affiche une erreur de chargement.
+
+## Sécurité
+
+- En-têtes HTTP (CSP, `frame-ancestors`, HSTS…) dans `next.config.ts`. Une
+  nouvelle origine externe (images, API, iframe) doit y être ajoutée, sinon
+  le navigateur la bloque.
+- `/api/titles` exige une session : chaque appel peut déclencher jusqu'à
+  50 requêtes TMDB.
+- Réglages à faire dans le tableau de bord Supabase (Authentication) :
+  confirmation de l'email activée, longueur minimale du mot de passe à 8
+  (la même que `MIN_PASSWORD_LENGTH` dans `components/AuthForm.tsx`) et,
+  si l'offre le permet, refus des mots de passe ayant fuité.
 
 ## Pages légales
 

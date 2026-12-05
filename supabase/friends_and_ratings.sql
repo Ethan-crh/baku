@@ -42,6 +42,11 @@ create policy "Users can update their profile" on public.profiles
   for update to authenticated
   using ((select auth.uid()) = id) with check ((select auth.uid()) = id);
 
+-- Les membres ne voient que l'identifiant et le pseudo : pas la date
+-- d'inscription (created_at).
+revoke select on public.profiles from authenticated, anon;
+grant select (id, username) on public.profiles to authenticated;
+
 -- ---------------------------------------------------------------------------
 -- Amitiés
 -- ---------------------------------------------------------------------------
@@ -93,6 +98,33 @@ create policy "Users can remove their friendships" on public.friendships
 -- destinataire pourrait remplacer le demandeur par quelqu'un d'autre.
 revoke update on public.friendships from authenticated, anon;
 grant update (status) on public.friendships to authenticated;
+
+-- Anti-spam : au plus 50 demandes envoyées en attente par compte.
+create or replace function public.limit_pending_friend_requests()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if (
+    select count(*) from public.friendships
+    where requester_id = new.requester_id and status = 'pending'
+  ) >= 50 then
+    raise exception 'Trop de demandes d''ami en attente.'
+      using errcode = 'check_violation';
+  end if;
+  return new;
+end;
+$$;
+
+revoke execute on function public.limit_pending_friend_requests()
+  from public, anon, authenticated;
+
+drop trigger if exists friendships_pending_limit on public.friendships;
+create trigger friendships_pending_limit
+  before insert on public.friendships
+  for each row execute function public.limit_pending_friend_requests();
 
 create or replace function public.is_friend(other uuid)
 returns boolean

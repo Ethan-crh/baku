@@ -42,7 +42,7 @@ export default function ConfidentialitePage() {
           <li>
             <strong className="font-medium text-ink">Tes listes</strong> : les
             titres que tu suis, leur statut (à voir, en cours, terminé,
-            abandonné) et les épisodes que tu as cochés.
+            abandonné), leur date d&apos;ajout et les épisodes que tu as cochés.
           </li>
           <li>
             <strong className="font-medium text-ink">Tes notes</strong> : les
@@ -83,8 +83,8 @@ export default function ConfidentialitePage() {
         <p>
           <strong className="font-medium text-ink">Tes amis</strong> : une fois
           que tu as accepté une demande (ou qu&apos;on a accepté la tienne), ton
-          ami voit tes listes (à voir, en cours, terminé, abandonné) et tes
-          notes. Il ne voit pas le détail des épisodes que tu as cochés. Retirer
+          ami voit tes listes (à voir, en cours, terminé, abandonné, avec la
+          date d&apos;ajout de chaque titre) et tes notes. Il ne voit pas le détail des épisodes que tu as cochés. Retirer
           un ami lui coupe cet accès immédiatement.
         </p>
         <p>
@@ -112,6 +112,17 @@ export default function ConfidentialitePage() {
           ni tes listes.
         </p>
         <p>
+          Les bandes-annonces sont des vidéos{" "}
+          <ExternalLink href="https://policies.google.com/privacy">
+            YouTube
+          </ExternalLink>{" "}
+          (Google), en mode « confidentialité renforcée ». Le lecteur
+          n&apos;est chargé que si tu cliques sur <em>Bande-annonce</em> :
+          YouTube reçoit alors ton adresse IP et peut enregistrer des
+          informations sur ton appareil pendant la lecture, selon sa propre
+          politique. Sans ce clic, rien n&apos;est envoyé à YouTube.
+        </p>
+        <p>
           Certains de ces prestataires sont situés aux États-Unis. Les
           transferts de données hors de l&apos;Union européenne sont encadrés
           par les garanties prévues par le RGPD (clauses contractuelles types de
@@ -134,7 +145,10 @@ export default function ConfidentialitePage() {
           Le site n&apos;utilise que les cookies indispensables à la connexion
           (session Supabase). Ils sont exemptés de consentement : c&apos;est
           pourquoi aucun bandeau ne s&apos;affiche. Aucun cookie publicitaire ni
-          de mesure d&apos;audience n&apos;est déposé.
+          de mesure d&apos;audience n&apos;est déposé par le site. Seule
+          exception : le lecteur YouTube, si tu lances une bande-annonce (voir
+          plus haut). L&apos;ordre de tri choisi dans <em>Mes listes</em> est
+          aussi retenu dans ton navigateur, et n&apos;en sort pas.
         </p>
       </LegalSection>
 
