@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { apiError, badRequest } from "@/lib/api";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { discoverTitles, type DiscoverSort, type DiscoverType } from "@/lib/tmdb";
 
 const TYPES: DiscoverType[] = ["movie", "serie", "anime"];
@@ -10,6 +11,9 @@ const SORTS: DiscoverSort[] = [
 ];
 
 export async function GET(request: NextRequest) {
+  const limited = rateLimit(`discover:${clientIp(request)}`, 60);
+  if (limited) return limited;
+
   const params = request.nextUrl.searchParams;
   const type = (params.get("type") || "movie") as DiscoverType;
   const sort = (params.get("sort_by") || "popularity.desc") as DiscoverSort;
