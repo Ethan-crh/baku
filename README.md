@@ -87,6 +87,36 @@ demandes), `StarRating` et `FriendsActivity` sur les fiches. Tant que le
 script n'a pas été exécuté, les étoiles et l'encart des amis n'apparaissent
 pas, et la page `/amis` affiche une erreur de chargement.
 
+## Sécurité
+
+- **En-têtes HTTP** (`next.config.ts`) : CSP limitée aux origines utilisées
+  (Supabase, CDN et logo TMDB, lecteur YouTube), interdiction d'afficher le
+  site dans un cadre, HSTS, `nosniff`, `Referrer-Policy`. Toute nouvelle
+  origine externe (image, script, API appelée du navigateur) doit y être
+  ajoutée, sinon le navigateur la bloque.
+- **Limite d'appels** (`lib/rate-limit.ts`) sur les routes `/api` : 60/min par
+  IP pour la recherche et les filtres, 120/min pour les saisons.
+  `/api/titles` exige en plus d'être connecté (120/min par compte). Compteur
+  en mémoire, par instance : un garde-fou, pas un plafond exact.
+- **Mot de passe oublié** : `/mot-de-passe-oublie` envoie un lien qui ouvre
+  `/nouveau-mot-de-passe`.
+
+### Réglages Supabase à faire (tableau de bord)
+
+- **Authentication → URL Configuration** : *Site URL* =
+  `https://baku-app.netlify.app`, et ajouter
+  `https://baku-app.netlify.app/nouveau-mot-de-passe` aux *Redirect URLs*
+  (sans quoi le lien de réinitialisation renvoie à l'accueil).
+- **Authentication → Emails → SMTP Settings** : brancher un vrai service
+  d'envoi (Resend, Brevo…). Le service par défaut de Supabase n'écrit qu'aux
+  membres de l'équipe du projet et à quelques emails par heure.
+- **Authentication → Providers → Email** : mot de passe de 8 caractères
+  minimum (l'inscription l'impose déjà côté interface) et, si l'offre le
+  permet, la protection contre les mots de passe divulgués.
+- Vérifier les règles de `user_shows` et `watched_episodes`, qui ne sont pas
+  dans ce dépôt :
+  `select tablename, policyname, cmd, qual, with_check from pg_policies where schemaname = 'public';`
+
 ## Pages légales
 
 `/mentions-legales` et `/confidentialite`. L'adresse de contact et la date de

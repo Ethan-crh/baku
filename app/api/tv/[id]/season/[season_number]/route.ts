@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { apiError, badRequest } from "@/lib/api";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { getSeasonEpisodes, parseId } from "@/lib/tmdb";
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string; season_number: string }> },
 ) {
+  const limited = rateLimit(`season:${clientIp(request)}`, 120);
+  if (limited) return limited;
+
   const { id, season_number } = await params;
   const showId = parseId(id);
 

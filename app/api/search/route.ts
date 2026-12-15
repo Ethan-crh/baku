@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Fuse from "fuse.js";
 import { apiError, badRequest } from "@/lib/api";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { getPopularTitleNames, searchTitles } from "@/lib/tmdb";
 
 /** Abréviations courantes → titre complet. */
@@ -24,6 +25,9 @@ const ALIASES: Record<string, string> = {
 const MAX_QUERY_LENGTH = 100;
 
 export async function GET(request: NextRequest) {
+  const limited = rateLimit(`search:${clientIp(request)}`, 60);
+  if (limited) return limited;
+
   const rawQuery = (request.nextUrl.searchParams.get("query") || "").trim();
 
   if (!rawQuery) return badRequest("Le paramètre 'query' est requis.");
