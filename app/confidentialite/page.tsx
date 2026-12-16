@@ -4,6 +4,7 @@ import LegalPage, {
   ExternalLink,
   LegalSection,
 } from "@/components/LegalPage";
+import YouTubeConsentReset from "@/components/YouTubeConsentReset";
 import { SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Politique de confidentialité" };
@@ -112,17 +113,6 @@ export default function ConfidentialitePage() {
           ni tes listes.
         </p>
         <p>
-          Les bandes-annonces sont des vidéos{" "}
-          <ExternalLink href="https://policies.google.com/privacy?hl=fr">
-            YouTube
-          </ExternalLink>{" "}
-          (Google), lues en mode « confidentialité renforcée »
-          (youtube-nocookie.com). Rien n&apos;est chargé depuis YouTube tant que
-          tu n&apos;as pas cliqué sur <em>Bande-annonce</em>. À ce moment-là,
-          ton navigateur contacte les serveurs de Google, qui reçoivent ton
-          adresse IP. Google ne reçoit ni ton e-mail ni tes listes.
-        </p>
-        <p>
           Certains de ces prestataires sont situés aux États-Unis. Les
           transferts de données hors de l&apos;Union européenne sont encadrés
           par les garanties prévues par le RGPD (clauses contractuelles types de
@@ -148,12 +138,35 @@ export default function ConfidentialitePage() {
           de mesure d&apos;audience n&apos;est déposé.
         </p>
         <p>
-          Seule exception : quand tu lances une bande-annonce, le lecteur
-          YouTube peut enregistrer des données dans ton navigateur, selon les
-          règles de Google. Il n&apos;est chargé que si tu cliques sur{" "}
-          <em>Bande-annonce</em> ; si tu n&apos;en lances jamais, rien n&apos;est
-          déposé.
+          Seule exception, les bandes-annonces YouTube, qui ne se chargent
+          qu&apos;avec ton accord (section suivante).
         </p>
+      </LegalSection>
+
+      <LegalSection id="youtube" title="Bandes-annonces YouTube">
+        <p>
+          Les bandes-annonces sont des vidéos{" "}
+          <ExternalLink href="https://policies.google.com/privacy?hl=fr">
+            YouTube
+          </ExternalLink>{" "}
+          (Google), lues en mode « confidentialité renforcée »
+          (youtube-nocookie.com). Quand tu cliques sur <em>Bande-annonce</em>,
+          un avertissement s&apos;affiche d&apos;abord : rien n&apos;est chargé
+          depuis YouTube tant que tu n&apos;as pas cliqué sur{" "}
+          <em>Lire la bande-annonce</em>.
+        </p>
+        <p>
+          Une fois la vidéo lancée, ton navigateur contacte les serveurs de
+          Google, qui reçoivent ton adresse IP et peuvent enregistrer des
+          données dans ton navigateur, selon leurs propres règles. Google ne
+          reçoit ni ton e-mail ni tes listes.
+        </p>
+        <p>
+          Si tu coches <em>Ne plus me demander</em>, ton accord est retenu
+          pendant 6 mois, uniquement dans ce navigateur (rien n&apos;est envoyé
+          au site). Tu peux le retirer ici à tout moment :
+        </p>
+        <YouTubeConsentReset />
       </LegalSection>
 
       <LegalSection title="Tes droits">

@@ -125,6 +125,11 @@ mise à jour se règlent dans `lib/site.ts`. Toute nouvelle origine externe
 chargée dans le navigateur (comme TMDB ou YouTube) doit aussi être mentionnée
 dans la politique de confidentialité.
 
+Les bandes-annonces YouTube ne se chargent qu'après un avertissement
+(`components/TrailerModal.tsx`). L'accord « Ne plus me demander » est retenu
+6 mois dans le navigateur (`lib/youtube-consent.ts`) et peut être retiré depuis
+la section YouTube de `/confidentialite`.
+
 ## Référencement
 
 `app/robots.ts` ouvre les pages publiques aux moteurs de recherche et ferme
