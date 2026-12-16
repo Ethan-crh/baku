@@ -119,8 +119,18 @@ pas, et la page `/amis` affiche une erreur de chargement.
 
 ## Pages légales
 
-`/mentions-legales` et `/confidentialite`. L'adresse de contact et la date de
-mise à jour se règlent dans `lib/site.ts`.
+`/mentions-legales`, `/confidentialite` et `/conditions` (conditions
+d'utilisation, acceptées à l'inscription). L'adresse de contact et la date de
+mise à jour se règlent dans `lib/site.ts`. Toute nouvelle origine externe
+chargée dans le navigateur (comme TMDB ou YouTube) doit aussi être mentionnée
+dans la politique de confidentialité.
+
+## Référencement
+
+`app/robots.ts` ouvre les pages publiques aux moteurs de recherche et ferme
+`/api` et les pages de compte. `app/sitemap.ts` liste les pages publiques et
+les fiches des 100 films, séries et animes les plus populaires, régénéré au
+rythme du cache TMDB (une heure).
 
 ## Vérifications
 

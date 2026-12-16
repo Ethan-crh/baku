@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
 import EmptyState, { SignInPrompt } from "@/components/EmptyState";
 import { AlertIcon, SearchIcon } from "@/components/Icons";
@@ -228,7 +229,16 @@ function UsernameForm({
         role={error ? "alert" : undefined}
         className={`mt-2 text-[13px] ${error ? "text-danger" : "text-muted"}`}
       >
-        {error ?? "De 3 à 20 caractères : lettres sans accent, chiffres, « _ », « . » ou « - »."}
+        {error ?? (
+          <>
+            De 3 à 20 caractères : lettres sans accent, chiffres, « _ », « . »
+            ou « - ». Visible des autres membres, il doit respecter les{" "}
+            <Link href="/conditions" className="link">
+              conditions d&apos;utilisation
+            </Link>
+            .
+          </>
+        )}
       </p>
     </form>
   );

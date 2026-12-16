@@ -171,6 +171,20 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
             >
               {submitting ? copy.submitting : copy.submit}
             </button>
+
+            {mode === "signup" && (
+              <p className="px-1 text-center text-[12px] leading-relaxed text-muted">
+                En créant un compte, tu acceptes les{" "}
+                <Link href="/conditions" className="link">
+                  conditions d&apos;utilisation
+                </Link>{" "}
+                et la{" "}
+                <Link href="/confidentialite" className="link">
+                  politique de confidentialité
+                </Link>
+                .
+              </p>
+            )}
           </form>
 
           <p className="mt-7 text-center text-[14px] text-muted">

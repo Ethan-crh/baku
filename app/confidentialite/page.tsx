@@ -112,6 +112,17 @@ export default function ConfidentialitePage() {
           ni tes listes.
         </p>
         <p>
+          Les bandes-annonces sont des vidéos{" "}
+          <ExternalLink href="https://policies.google.com/privacy?hl=fr">
+            YouTube
+          </ExternalLink>{" "}
+          (Google), lues en mode « confidentialité renforcée »
+          (youtube-nocookie.com). Rien n&apos;est chargé depuis YouTube tant que
+          tu n&apos;as pas cliqué sur <em>Bande-annonce</em>. À ce moment-là,
+          ton navigateur contacte les serveurs de Google, qui reçoivent ton
+          adresse IP. Google ne reçoit ni ton e-mail ni tes listes.
+        </p>
+        <p>
           Certains de ces prestataires sont situés aux États-Unis. Les
           transferts de données hors de l&apos;Union européenne sont encadrés
           par les garanties prévues par le RGPD (clauses contractuelles types de
@@ -135,6 +146,13 @@ export default function ConfidentialitePage() {
           (session Supabase). Ils sont exemptés de consentement : c&apos;est
           pourquoi aucun bandeau ne s&apos;affiche. Aucun cookie publicitaire ni
           de mesure d&apos;audience n&apos;est déposé.
+        </p>
+        <p>
+          Seule exception : quand tu lances une bande-annonce, le lecteur
+          YouTube peut enregistrer des données dans ton navigateur, selon les
+          règles de Google. Il n&apos;est chargé que si tu cliques sur{" "}
+          <em>Bande-annonce</em> ; si tu n&apos;en lances jamais, rien n&apos;est
+          déposé.
         </p>
       </LegalSection>
 
