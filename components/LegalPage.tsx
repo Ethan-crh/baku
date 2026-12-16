@@ -30,14 +30,17 @@ export default function LegalPage({
 }
 
 export function LegalSection({
+  id,
   title,
   children,
 }: {
+  /** Ancre, pour un lien direct vers la section. */
+  id?: string;
   title: string;
   children: ReactNode;
 }) {
   return (
-    <section>
+    <section id={id} className="scroll-mt-24">
       <h2 className="section-title mb-3 text-[21px] text-ink sm:text-[24px]">
         {title}
       </h2>
