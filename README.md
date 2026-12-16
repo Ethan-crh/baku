@@ -113,6 +113,8 @@ pas, et la page `/amis` affiche une erreur de chargement.
 - **Authentication → Providers → Email** : mot de passe de 8 caractères
   minimum (l'inscription l'impose déjà côté interface) et, si l'offre le
   permet, la protection contre les mots de passe divulgués.
+- **Authentication → Emails → Templates** : coller les modèles français de
+  `supabase/email-templates/` (mode d'emploi dans son README).
 - Vérifier les règles de `user_shows` et `watched_episodes`, qui ne sont pas
   dans ce dépôt :
   `select tablename, policyname, cmd, qual, with_check from pg_policies where schemaname = 'public';`
