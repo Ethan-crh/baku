@@ -11,4 +11,4 @@ export const SITE_URL = "https://baku-app.netlify.app";
 export const CONTACT_EMAIL = "baku.app.contact@gmail.com";
 
 /** Date de dernière mise à jour des pages légales. */
-export const LEGAL_UPDATED_AT = "16 décembre 2026";
+export const LEGAL_UPDATED_AT = "17 décembre 2026";

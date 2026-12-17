@@ -1,0 +1,10 @@
+# Netlify facture chaque déploiement en production (15 crédits sur 300 par mois
+# avec l'offre gratuite). Cette commande annule le build quand le commit ne
+# touche que la documentation (*.md) ou les scripts SQL (supabase/), qui ne
+# changent rien au site en ligne : un build annulé ne coûte rien.
+#
+# Code de sortie 0 = build annulé ; tout autre code = build lancé. Le build est
+# donc toujours lancé si le commit précédent est inconnu, identique (cache
+# perdu, redéploiement manuel) ou introuvable (git diff échoue).
+[build]
+  ignore = "[ -n \"$CACHED_COMMIT_REF\" ] && [ \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" ] && git diff --quiet \"$CACHED_COMMIT_REF\" \"$COMMIT_REF\" -- . ':(exclude)*.md' ':(exclude)supabase/'"

@@ -43,7 +43,7 @@ export default function ConfidentialitePage() {
           <li>
             <strong className="font-medium text-ink">Tes listes</strong> : les
             titres que tu suis, leur statut (à voir, en cours, terminé,
-            abandonné) et les épisodes que tu as cochés.
+            abandonné), leur date d&apos;ajout et les épisodes que tu as cochés.
           </li>
           <li>
             <strong className="font-medium text-ink">Tes notes</strong> : les
@@ -84,8 +84,8 @@ export default function ConfidentialitePage() {
         <p>
           <strong className="font-medium text-ink">Tes amis</strong> : une fois
           que tu as accepté une demande (ou qu&apos;on a accepté la tienne), ton
-          ami voit tes listes (à voir, en cours, terminé, abandonné) et tes
-          notes. Il ne voit pas le détail des épisodes que tu as cochés. Retirer
+          ami voit tes listes (à voir, en cours, terminé, abandonné, avec la
+          date d&apos;ajout de chaque titre) et tes notes. Il ne voit pas le détail des épisodes que tu as cochés. Retirer
           un ami lui coupe cet accès immédiatement.
         </p>
         <p>
@@ -140,6 +140,10 @@ export default function ConfidentialitePage() {
         <p>
           Seule exception, les bandes-annonces YouTube, qui ne se chargent
           qu&apos;avec ton accord (section suivante).
+        </p>
+        <p>
+          L&apos;ordre de tri choisi dans <em>Mes listes</em> est retenu dans
+          ton navigateur et n&apos;en sort pas.
         </p>
       </LegalSection>
 
