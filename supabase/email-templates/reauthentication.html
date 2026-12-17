@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Confirme que c'est bien toi</title>
+</head>
+<body style="margin:0;padding:0;background:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Helvetica,Arial,sans-serif;color:#1d1d1f;">
+  <div style="display:none;max-height:0;overflow:hidden;">Ton code de confirmation Baku.</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f7;">
+    <tr>
+      <td align="center" style="padding:40px 16px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:24px;">
+          <tr>
+            <td align="center" style="padding:40px 40px 8px;">
+              <img src="https://baku-app.netlify.app/logo-128.png" width="56" height="56" alt="Baku" style="display:block;border:0;border-radius:14px;">
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:16px 40px 8px;font-size:24px;font-weight:700;line-height:1.25;">
+              Confirme que c'est bien toi
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:8px 40px 24px;font-size:16px;line-height:1.6;color:#424245;">
+              Saisis ce code dans Baku pour confirmer l'opération en cours&nbsp;:
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:8px 40px;">
+              <div style="display:inline-block;background:#f5f5f7;border-radius:14px;padding:16px 28px;font-size:30px;font-weight:700;letter-spacing:8px;color:#1d1d1f;font-family:'SF Mono',Menlo,Consolas,monospace;">{{ .Token }}</div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px 40px 40px;font-size:13px;line-height:1.5;color:#6e6e73;">
+              Ce code expire rapidement. Si tu n'es pas à l'origine de cette demande, change ton mot de passe.
+            </td>
+          </tr>
+        </table>
+        <p style="margin:24px 0 0;font-size:12px;color:#86868b;">
+          Baku · <a href="{{ .SiteURL }}" style="color:#86868b;">baku-app.netlify.app</a>
+        </p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
