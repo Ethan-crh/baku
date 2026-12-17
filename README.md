@@ -52,6 +52,11 @@ le linter ; à retirer dès qu'une version de `typescript-eslint` l'intègre.
 
 ## Base de données attendue (Supabase)
 
+Scripts à exécuter dans le SQL Editor, dans cet ordre (tous peuvent être
+relancés sans risque) : `supabase/schema.sql`,
+`supabase/user_shows_created_at.sql`, `supabase/friends_and_ratings.sql`,
+`supabase/delete_my_account.sql`.
+
 - `user_shows (user_id, tmdb_id, media_type, status)` — unique sur
   `(user_id, tmdb_id, media_type)` ; `status` ∈ `a_voir`, `en_cours`,
   `termine`, `abandonne`.
@@ -59,6 +64,8 @@ le linter ; à retirer dès qu'une version de `typescript-eslint` l'intègre.
   sur ces quatre colonnes.
 - RLS activée sur les deux tables : chaque règle vérifie `auth.uid() = user_id`
   (lecture, ajout, suppression ; modification sur `user_shows` seulement).
+  Tables, règles, valeurs autorisées et plafonds par compte (10 000 titres,
+  100 000 épisodes cochés) : `supabase/schema.sql`.
 - Fonction `delete_my_account()` pour le bouton « Supprimer mon compte » :
   exécuter `supabase/delete_my_account.sql` dans le SQL Editor.
 - Colonne `user_shows.created_at` pour le tri « Derniers ajoutés » de Mes
@@ -81,6 +88,8 @@ Exécuter `supabase/friends_and_ratings.sql` dans le SQL Editor. Il crée :
 - `ratings (user_id, tmdb_id, media_type, rating)` : note de 1 à 5 ;
 - `is_friend(other)` et une règle de lecture qui ouvre `user_shows` et
   `ratings` aux amis. `watched_episodes` reste privée.
+- Anti-spam : 50 demandes d'ami en attente au plus par compte. La date
+  d'inscription (`profiles.created_at`) n'est pas lisible par les membres.
 
 Côté interface : `lib/social.ts` (requêtes), `/amis` (pseudo, recherche,
 demandes), `StarRating` et `FriendsActivity` sur les fiches. Tant que le
@@ -115,9 +124,8 @@ pas, et la page `/amis` affiche une erreur de chargement.
   permet, la protection contre les mots de passe divulgués.
 - **Authentication → Emails → Templates** : coller les modèles français de
   `supabase/email-templates/` (mode d'emploi dans son README).
-- Vérifier les règles de `user_shows` et `watched_episodes`, qui ne sont pas
-  dans ce dépôt :
-  `select tablename, policyname, cmd, qual, with_check from pg_policies where schemaname = 'public';`
+- **SQL Editor** : exécuter `supabase/schema.sql` puis relancer
+  `supabase/friends_and_ratings.sql` (règles, plafonds et anti-spam).
 
 ## Pages légales
 
@@ -138,6 +146,15 @@ la section YouTube de `/confidentialite`.
 `/api` et les pages de compte. `app/sitemap.ts` liste les pages publiques et
 les fiches des 100 films, séries et animes les plus populaires, régénéré au
 rythme du cache TMDB (une heure).
+
+## Déploiement (Netlify)
+
+Chaque déploiement en production coûte 15 crédits (300 par mois avec l'offre
+gratuite ; à zéro, le site est mis en pause jusqu'au mois suivant). Un commit
+qui ne touche que des fichiers `*.md` ou `supabase/` ne redéploie pas
+(`ignore` dans `netlify.toml`). Mieux vaut regrouper plusieurs changements
+dans un seul merge sur `main` et tester sur les déploiements de
+prévisualisation, qui sont gratuits.
 
 ## Vérifications
 

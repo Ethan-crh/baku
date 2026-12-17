@@ -22,6 +22,9 @@ export type FriendActivity = {
 
 export const USERNAME_PATTERN = /^[A-Za-z0-9_.-]{3,20}$/;
 
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function fetchMyProfile(
   supabase: SupabaseClient,
   userId: string,
@@ -158,6 +161,11 @@ export async function removeFriendship(
   userId: string,
   otherId: string,
 ) {
+  // Les identifiants sont insérés tels quels dans le filtre `or` de
+  // PostgREST : on refuse tout ce qui n'est pas un UUID.
+  if (!UUID_PATTERN.test(userId) || !UUID_PATTERN.test(otherId)) {
+    throw new Error("Identifiant invalide.");
+  }
   const { error } = await supabase
     .from("friendships")
     .delete()
